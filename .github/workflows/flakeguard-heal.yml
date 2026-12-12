@@ -31,7 +31,7 @@ jobs:
       - name: Run test suite with FlakeGuard fallback
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          FLAKEGUARD_MODELS: "openai/gpt-oss-120b,qwen/qwen3-32b,openai/gpt-oss-20b"
+          FLAKEGUARD_MODELS: "openai/gpt-oss-120b,openai/gpt-oss-20b"
         run: |
           if ! uv run pytest -v; then
             echo "::warning::Pytest failed — invoking FlakeGuard autonomous healer..."

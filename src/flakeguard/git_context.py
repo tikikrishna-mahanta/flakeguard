@@ -104,19 +104,17 @@ def gather_failure_context(
         if norm not in candidate_paths:
             candidate_paths.append(norm)
 
-    # Ensure at least all small repo .py files are visible if traceback didn't resolve paths
-    if len(candidate_paths) < 2:
-        for p in sorted(repo_path.rglob("*.py")):
-            if any(part in {".venv", "__pycache__", ".git", ".pytest_cache"} for part in p.parts):
-                continue
-            rel = str(p.relative_to(repo_path)).replace("\\", "/")
-            if rel not in candidate_paths:
-                candidate_paths.append(rel)
-            if len(candidate_paths) >= 8:
-                break
+    for p in sorted(repo_path.rglob("*.py")):
+        if any(part in {".venv", "__pycache__", ".git", ".pytest_cache"} for part in p.parts):
+            continue
+        rel = str(p.relative_to(repo_path)).replace("\\", "/")
+        if rel not in candidate_paths:
+            candidate_paths.append(rel)
+        if len(candidate_paths) >= 10:
+            break
 
     files_content: dict[str, str] = {}
-    for rel in candidate_paths[:8]:
+    for rel in candidate_paths[:10]:
         full_path = repo_path / rel
         if full_path.exists() and full_path.is_file():
             files_content[rel] = full_path.read_text(encoding="utf-8")

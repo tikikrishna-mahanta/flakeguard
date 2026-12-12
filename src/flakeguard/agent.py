@@ -51,7 +51,6 @@ class AttemptFeedback:
 
 DEFAULT_MODEL_ROSTER = [
     "openai/gpt-oss-120b",
-    "qwen/qwen3-32b",
     "openai/gpt-oss-20b",
 ]
 
@@ -99,7 +98,12 @@ def generate_fix(
         raise ValueError("No Python files found in repository context to inspect.")
 
     client = _build_client()
-    roster = [model_name] if model_name else get_model_roster()
+    roster: list[str] = []
+    if model_name:
+        roster.append(model_name)
+    for m in get_model_roster():
+        if m not in roster:
+            roster.append(m)
 
     files_section_parts: list[str] = []
     for rel_path, content in context.files_content.items():
