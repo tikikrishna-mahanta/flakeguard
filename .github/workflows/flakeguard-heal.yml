@@ -1,0 +1,39 @@
+name: FlakeGuard Autonomous Self-Healing CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  test-and-heal:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Run test suite with FlakeGuard fallback
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          FLAKEGUARD_MODELS: "openai/gpt-oss-120b,qwen/qwen3-32b,openai/gpt-oss-20b"
+        run: |
+          if ! uv run pytest -v; then
+            echo "::warning::Pytest failed — invoking FlakeGuard autonomous healer..."
+            uv run flakeguard heal --apply --max-retries 3
+          fi
